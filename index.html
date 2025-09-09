@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🏢 Gestion des Impôts</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-calculator"></i>
+                <span>Gestion Impôts</span>
+            </div>
+            <div class="nav-user" id="nav-user" style="display: none;">
+                <button id="theme-toggle" class="theme-toggle" title="Basculer le mode sombre">
+                    <i class="fas fa-sun sun"></i>
+                    <i class="fas fa-moon moon"></i>
+                </button>
+                <span id="user-info"></span>
+                <button id="nav-logout" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div id="login-screen" class="screen active">
+            <div class="login-container">
+                <div class="login-card">
+                    <div class="login-header">
+                        <div class="login-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h1>Connexion</h1>
+                        <p>Accédez à votre espace de gestion des impôts</p>
+                    </div>
+                    
+                    <form id="login-form" class="login-form">
+                        <div class="form-group">
+                            <label for="email">
+                                <i class="fas fa-envelope"></i>
+                                Email / SIRET
+                            </label>
+                            <input type="text" id="email" placeholder="Email ou numéro SIRET" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">
+                                <i class="fas fa-lock"></i>
+                                Mot de passe
+                            </label>
+                            <input type="password" id="password" placeholder="Votre mot de passe" required>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Se connecter
+                        </button>
+                    </form>
+                    
+                    <div id="login-error" class="error-message" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="admin-screen" class="screen">
+            <div class="admin-container">
+                <div class="page-header">
+                    <h1><i class="fas fa-user-shield"></i> Interface Administrateur</h1>
+                    <p>Gérez les entreprises et supervisez les déclarations</p>
+                </div>
+
+                <div class="admin-grid">
+                    <div class="admin-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-building"></i> Gestion des Entreprises</h2>
+                            <div class="card-stats">
+                                <span id="companies-count">0</span> entreprises
+                            </div>
+                        </div>
+                        
+                        <div class="card-content">
+                            <div class="form-section">
+                                <div class="form-group">
+                                    <label for="company-name">Nom de l'entreprise</label>
+                                    <input type="text" id="company-name" placeholder="Entrez le nom de l'entreprise">
+                                </div>
+                                <button id="generate-siret-btn" class="btn-primary">
+                                    <i class="fas fa-plus"></i>
+                                    Créer une entreprise
+                                </button>
+                            </div>
+                            
+                            <div class="companies-section">
+                                <h3>Entreprises enregistrées</h3>
+                                <div id="companies-container" class="companies-list">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-chart-line"></i> Registre des Déclarations</h2>
+                            <div class="card-stats">
+                                <span id="declarations-count">0</span> déclarations
+                            </div>
+                        </div>
+                        
+                        <div class="card-content">
+                            <div id="declarations-registry" class="declarations-list">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-percentage"></i> Configuration des Paliers d'Impôts</h2>
+                        </div>
+                        
+                        <div class="card-content">
+                            <div class="tax-brackets-config">
+                                <div class="bracket-item">
+                                    <label>Tranche 1 (0€ - 50 000€) :</label>
+                                    <input type="number" id="bracket1-rate" value="0" min="0" max="100" step="0.1">
+                                    <span>%</span>
+                                </div>
+                                <div class="bracket-item">
+                                    <label>Tranche 2 (50 000€ - 75 000€) :</label>
+                                    <input type="number" id="bracket2-rate" value="11" min="0" max="100" step="0.1">
+                                    <span>%</span>
+                                </div>
+                                <div class="bracket-item">
+                                    <label>Tranche 3 (75 000€ - 100 000€) :</label>
+                                    <input type="number" id="bracket3-rate" value="30" min="0" max="100" step="0.1">
+                                    <span>%</span>
+                                </div>
+                                <div class="bracket-item">
+                                    <label>Tranche 4 (100 000€ - 150 000€) :</label>
+                                    <input type="number" id="bracket4-rate" value="41" min="0" max="100" step="0.1">
+                                    <span>%</span>
+                                </div>
+                                <div class="bracket-item">
+                                    <label>Taxe sur les dividendes :</label>
+                                    <input type="number" id="dividends-tax-rate" value="20" min="0" max="100" step="0.1">
+                                    <span>%</span>
+                                </div>
+                                <button id="save-tax-rates-btn" class="btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Sauvegarder les taux
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="card-header">
+                            <h2><i class="fab fa-discord"></i> Notifications Discord</h2>
+                            <div class="card-stats">
+                                <span id="discord-status">Désactivé</span>
+                            </div>
+                        </div>
+                        
+                        <div class="card-content">
+                            <div class="discord-config-section">
+                                <div class="config-item">
+                                    <div class="config-header">
+                                        <h4><i class="fab fa-discord"></i> Configuration du Webhook</h4>
+                                        <div class="status-indicator" id="discord-status-indicator">
+                                            <span class="status-dot"></span>
+                                            <span class="status-text">Non configuré</span>
+                                        </div>
+                                    </div>
+                                    <div class="config-content">
+                                        <div class="form-group">
+                                            <label for="discord-webhook-url">URL du Webhook Discord</label>
+                                            <input type="url" id="discord-webhook-url" placeholder="https://discord.com/api/webhooks/...">
+                                            <small class="form-help">Obtenez cette URL depuis les paramètres de votre salon Discord</small>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" id="discord-enabled">
+                                                <span class="checkmark"></span>
+                                                Activer les notifications automatiques
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="config-actions">
+                                    <button id="save-discord-config-btn" class="btn-primary">
+                                        <i class="fas fa-save"></i>
+                                        Sauvegarder
+                                    </button>
+                                    <button id="test-discord-btn" class="btn-secondary">
+                                        <i class="fas fa-paper-plane"></i>
+                                        Tester
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-tools"></i> Gestion Avancée</h2>
+                        </div>
+                        
+                        <div class="card-content">
+                            <div class="admin-sections">
+                                <div class="admin-section">
+                                    <div class="section-header">
+                                        <h4><i class="fas fa-download"></i> Export des Données</h4>
+                                    </div>
+                                    <div class="section-content">
+                                        <div class="export-option">
+                                            <div class="option-info">
+                                                <h5>Export par entreprise</h5>
+                                                <p>Sélectionnez une entreprise spécifique à exporter</p>
+                                            </div>
+                                            <div class="option-controls">
+                                                <select id="company-select" class="form-select">
+                                                    <option value="">Choisir une entreprise</option>
+                                                </select>
+                                                <button id="export-company-data-btn" class="btn-secondary" disabled>
+                                                    <i class="fas fa-download"></i>
+                                                    Exporter
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="export-option">
+                                            <div class="option-info">
+                                                <h5>Export global</h5>
+                                                <p>Exporter toutes les données du système</p>
+                                            </div>
+                                            <div class="option-controls">
+                                                <button id="export-all-data-btn" class="btn-secondary">
+                                                    <i class="fas fa-download"></i>
+                                                    Exporter tout
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="admin-section">
+                                    <div class="section-header">
+                                        <h4><i class="fas fa-building"></i> Gestion des Entreprises</h4>
+                                    </div>
+                                    <div class="section-content">
+                                        <div class="management-option">
+                                            <div class="option-info">
+                                                <h5>Suspendre / Réactiver</h5>
+                                                <p>Contrôler l'accès des entreprises au système</p>
+                                            </div>
+                                            <div class="option-controls">
+                                                <select id="suspend-company-select" class="form-select">
+                                                    <option value="">Choisir une entreprise</option>
+                                                </select>
+                                                <div class="button-group">
+                                                    <button id="suspend-company-btn" class="btn-warning" disabled>
+                                                        <i class="fas fa-ban"></i>
+                                                        Suspendre
+                                                    </button>
+                                                    <button id="unsuspend-company-btn" class="btn-success" disabled>
+                                                        <i class="fas fa-check"></i>
+                                                        Réactiver
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="management-option">
+                                            <div class="option-info">
+                                                <h5>Changer le mot de passe</h5>
+                                                <p>Modifier l'accès d'une entreprise</p>
+                                            </div>
+                                            <div class="password-controls">
+                                                <select id="password-company-select" class="form-select">
+                                                    <option value="">Choisir une entreprise</option>
+                                                </select>
+                                                <input type="password" id="new-password-input" class="form-input" placeholder="Nouveau mot de passe" disabled>
+                                                <button id="change-password-btn" class="btn-secondary" disabled>
+                                                    <i class="fas fa-key"></i>
+                                                    Modifier
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="management-option danger-option">
+                                            <div class="option-info">
+                                                <h5>Vider l'entreprise</h5>
+                                                <p>Supprimer tous les employés et déclarations</p>
+                                            </div>
+                                            <div class="option-controls">
+                                                <select id="clear-company-select" class="form-select">
+                                                    <option value="">Choisir une entreprise</option>
+                                                </select>
+                                                <button id="clear-company-btn" class="btn-danger" disabled>
+                                                    <i class="fas fa-broom"></i>
+                                                    Vider
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="admin-section">
+                                    <div class="section-header">
+                                        <h4><i class="fas fa-sync-alt"></i> Gestion des Semaines</h4>
+                                    </div>
+                                    <div class="section-content">
+                                        <div class="management-option">
+                                            <div class="option-info">
+                                                <h5>Reset des déclarations</h5>
+                                                <p>Remettre à zéro tous les salaires et permettre de nouvelles déclarations</p>
+                                            </div>
+                                            <div class="option-controls">
+                                                <button id="reset-declarations-btn" class="btn-warning">
+                                                    <i class="fas fa-sync-alt"></i>
+                                                    Reset déclarations
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="company-screen" class="screen">
+            <div id="suspension-banner" class="suspension-banner" style="display: none;">
+                <div class="banner-content">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Les déclarations sont suspendues. Contactez l'administrateur pour plus d'informations.</span>
+                </div>
+            </div>
+            
+            <div class="company-container">
+                <div class="page-header">
+                    <div class="company-info">
+                        <h1><i class="fas fa-building"></i> <span id="company-name-header"></span></h1>
+                        <p>SIRET: <span id="company-siret"></span></p>
+                    </div>
+                    <div class="company-actions">
+                        <button id="export-company-btn" class="btn-secondary">
+                            <i class="fas fa-download"></i>
+                            Exporter
+                        </button>
+                    </div>
+                </div>
+
+                <div class="company-tabs">
+                    <button class="tab-btn active" data-tab="employees">
+                        <i class="fas fa-users"></i>
+                        Employés
+                    </button>
+                    <button class="tab-btn" data-tab="declaration">
+                        <i class="fas fa-file-signature"></i>
+                        Déclaration
+                    </button>
+                    <button class="tab-btn" data-tab="history">
+                        <i class="fas fa-history"></i>
+                        Historique
+                    </button>
+                </div>
+
+                <div id="tab-employees" class="tab-content active">
+                    <div class="employees-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-users"></i> Gestion des Employés</h2>
+                            <button id="add-employee-btn" class="btn-primary">
+                                <i class="fas fa-plus"></i>
+                                Ajouter un employé
+                            </button>
+                        </div>
+
+                        <div id="employee-form-container" class="employee-form-container" style="display: none;">
+                            <div class="form-card">
+                                <h3><i class="fas fa-user-plus"></i> Nouvel Employé</h3>
+                                <form id="employee-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="employee-name">Nom Prénom</label>
+                                            <input type="text" id="employee-name" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="employee-grade">Poste</label>
+                                            <input type="text" id="employee-grade" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="weekly-salary">Salaire hebdomadaire (€) - Max: 150 000€</label>
+                                            <input type="number" id="weekly-salary" step="0.01" min="0" max="150000" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="dividends">Dividendes (€)</label>
+                                            <input type="number" id="dividends" step="0.01" min="0" value="0">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="bonuses">Primes (€)</label>
+                                        <input type="number" id="bonuses" step="0.01" min="0" value="0">
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn-success">
+                                            <i class="fas fa-check"></i>
+                                            Valider
+                                        </button>
+                                        <button type="button" id="cancel-employee-btn" class="btn-secondary">
+                                            <i class="fas fa-times"></i>
+                                            Annuler
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="employees-table-container">
+                            <div class="table-header">
+                                <h3>Liste des Employés</h3>
+                                <div class="table-stats">
+                                    <span id="employees-count">0</span> employés
+                                </div>
+                            </div>
+                            
+                            <div class="table-responsive">
+                                <table class="employees-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Nom</th>
+                                            <th>Poste</th>
+                                            <th>Salaire</th>
+                                            <th>Taxe Salaire</th>
+                                            <th>Dividendes + Primes</th>
+                                            <th>Taxe Dividendes</th>
+                                            <th>Total Taxes</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="employees-table-body">
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="totals-summary">
+                                <div class="total-item">
+                                    <span class="total-label">Total Salaires:</span>
+                                    <span id="total-salary" class="total-value">0 €</span>
+                                </div>
+                                <div class="total-item">
+                                    <span class="total-label">Total Taxes:</span>
+                                    <span id="total-tax" class="total-value">0 €</span>
+                                </div>
+                                <div class="total-item">
+                                    <span class="total-label">Total Dividendes:</span>
+                                    <span id="total-dividends" class="total-value">0 €</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-declaration" class="tab-content">
+                    <div class="declaration-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-file-signature"></i> Déclaration d'Impôts</h2>
+                        </div>
+
+                        <div class="declaration-container">
+                            <div class="declaration-card">
+                                <h3><i class="fas fa-edit"></i> Informations Financières</h3>
+                                <form id="declaration-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="turnover">Chiffre d'Affaires (€)</label>
+                                            <input type="number" id="turnover" step="0.01" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="profits">Bénéfices (€)</label>
+                                            <input type="number" id="profits" step="0.01" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="employee-count">Nombre d'Employés</label>
+                                            <input type="number" id="employee-count" readonly>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="declaration-card">
+                                <h3><i class="fas fa-calculator"></i> Calculs Automatiques</h3>
+                                <div class="auto-calculations">
+                                    <div class="calc-item">
+                                        <span class="calc-label">Total Salaires:</span>
+                                        <span id="declaration-total-salary" class="calc-value">0 €</span>
+                                    </div>
+                                    <div class="calc-item">
+                                        <span class="calc-label">Total Taxes Salaires:</span>
+                                        <span id="declaration-total-tax" class="calc-value">0 €</span>
+                                    </div>
+                                    <div class="calc-item">
+                                        <span class="calc-label">Total Dividendes:</span>
+                                        <span id="declaration-total-dividends" class="calc-value">0 €</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="declaration-card">
+                                <h3><i class="fas fa-check-circle"></i> Validation de la Déclaration</h3>
+                                <div class="declaration-controls">
+                                    <div class="control-item">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="declaration-checkbox">
+                                            <span class="checkmark"></span>
+                                            Déclaration effectuée
+                                        </label>
+                                    </div>
+                                    <div class="control-item">
+                                        <span class="control-label">Date de Déclaration:</span>
+                                        <span id="declaration-date" class="control-value">-</span>
+                                    </div>
+                                    <div class="control-item">
+                                        <span class="control-label">Identifiant:</span>
+                                        <span id="declaration-id" class="control-value">-</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="declaration-notes">
+                                    <div class="note-item">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span>Cochez uniquement lorsque la déclaration a été effectuée</span>
+                                    </div>
+                                    <div class="note-item">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span>L'identifiant est disponible sur votre espace entreprise</span>
+                                    </div>
+                                </div>
+                                
+                                <button type="button" id="validate-declaration-btn" class="btn-success" disabled>
+                                    <i class="fas fa-check"></i>
+                                    Valider la Déclaration
+                                </button>
+                                
+                                <button type="button" id="export-company-btn" class="btn-secondary">
+                                    <i class="fas fa-download"></i>
+                                    Exporter les Données
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-history" class="tab-content">
+                    <div class="history-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-history"></i> Historique des Déclarations</h2>
+                        </div>
+                        
+                        <div id="declaration-info" class="declaration-history">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="notification-container" class="notification-container"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script>
+        // Configuration Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBnUXiWAiMrKZX8U0dWiS3AbYsF5mtP4Z4",
+            authDomain: "bratvanskia.firebaseapp.com",
+            databaseURL: "https://bratvanskia-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "bratvanskia",
+            storageBucket: "bratvanskia.firebasestorage.app",
+            messagingSenderId: "853876739650",
+            appId: "1:853876739650:web:38a141a9b7146b3c30e7db",
+            measurementId: "G-N2F6R7JLFG"
+        };
+
+        // Initialiser Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const auth = firebase.auth();
+    </script>
+    
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p><i class="fas fa-info-circle"></i> Site fictif pour <strong>Grand Paris RP</strong> - Simulation de gestion fiscale</p>
+        </div>
+    </footer>
+    
+    <script src="app-standalone.js"></script>
+</body>
+</html>
